@@ -9,6 +9,7 @@ Rules for changing topics that already exist — fixing a question, deepening a 
 - Fixing a question: if only the wording or the correct answer changes, keep the id; if what it tests changes, use a new id and delete the old question (the site ignores answer records for ids that no longer exist).
 - A new question's id is the page's highest number + 1; never reuse deleted numbers.
 - When you add, delete or move knowledge points or pages, update `mindmap.md` ([mind-map.md](mind-map.md)); renaming alone doesn't require it.
+- A figure can be added to, changed in or removed from a knowledge point without touching any id or the mind map ([figures.md](figures.md)). When you change a knowledge point's notation or the numbers of an example, look at its figure too: the two have to agree.
 - Don't delete content the user didn't ask you to delete.
 - After changing a page, [self-review](content-standards.md#self-review) its questions and run `python server.py --check`.
 
@@ -30,5 +31,6 @@ While practicing, the user can flag a badly generated question with the **Report
 - [ ] No existing topic, page, knowledge point or question id changed; new question ids continue the page's numbering
 - [ ] Every question you wrote or changed is self-contained (no "according to the slides", no theorem or example numbers)
 - [ ] `mindmap.md` updated if knowledge points or pages were added, deleted or moved
+- [ ] Figures you added or changed were looked at rendered, at a phone width and a desktop width; figures of knowledge points you rewrote still match the text
 - [ ] Every report you handled is closed with `--resolve` and a note
 - [ ] Nothing changed in `data/records/`, `data/notes/` or `data/feedback/` (other than through `--resolve`), or in code files

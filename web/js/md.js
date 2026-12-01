@@ -17,8 +17,30 @@ function tex(src, displayMode) {
 
 const marked = new Marked({ gfm: true, breaks: false });
 
+// A figure: a line holding nothing but ![title](figures/name.html)
+const FIGURE_LINE = /^!\[([^\]\n]*)\]\(figures\/([a-z0-9]+(?:-[a-z0-9]+)*)\.html\)[^\S\n]*(?:\n|$)/;
+const FIGURE_AHEAD = /\n!\[[^\]\n]*\]\(figures\/[a-z0-9]+(?:-[a-z0-9]+)*\.html\)[^\S\n]*(?:\n|$)/;
+
 marked.use({
   extensions: [
+    {
+      // Becomes a placeholder showing the title; figure.js swaps in the figure itself where the page has one
+      name: 'figure',
+      level: 'block',
+      start(src) {
+        const m = FIGURE_AHEAD.exec(src);
+        return m ? m.index + 1 : undefined;
+      },
+      tokenizer(src) {
+        const m = FIGURE_LINE.exec(src);
+        if (m) return { type: 'figure', raw: m[0], name: m[2], title: m[1].trim() || m[2] };
+        return undefined;
+      },
+      renderer(token) {
+        const title = esc(token.title);
+        return `<div class="figure" data-figure="${token.name}" data-title="${title}">Figure: ${title}</div>\n`;
+      },
+    },
     {
       name: 'mathBlock',
       level: 'block',

@@ -45,6 +45,8 @@ Parameters can be described with JSON Schema. Here is a simplified example for a
 
 Each logical operation can be assigned a stable idempotency key, and the server stores the key, a digest of the parameters and the execution result. When the same key arrives again with the same parameters, the stored result is reused; when the same key comes with different parameters, a conflict should be reported. Idempotency requires deduplication and consistency guarantees on the server side; merely having the client send a string does not guarantee anything.
 
+![A request that times out and is retried, without and with an idempotency key](figures/idempotent-retry.html)
+
 - Transient network failures can be retried within limits on the number of attempts and the time spent, usually with backoff and random jitter so that retries do not pile up at the same moment.
 - Invalid parameters call for fixing the input first; retrying with the same bad parameters usually does not help.
 - For a write operation whose status is unknown, first query the result by its operation ID, then decide whether to retry or hand it over for handling.

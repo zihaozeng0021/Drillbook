@@ -2,6 +2,7 @@
 
 import { h, icon, cell, plainText } from '../ui.js';
 import { md } from '../md.js';
+import { mountFigures } from '../figure.js';
 import * as store from '../store.js';
 import { STATE_LABEL, aggregateState } from '../rank.js';
 import { getSession, newSession, mountQuiz } from './quiz.js';
@@ -110,11 +111,13 @@ function learnTab(body, topic, page, pageHref, focusPoint) {
   for (const pt of page.points) {
     const cells = h('span', { class: 'cells kp-cells' });
     cellBoxes.set(pt.id, cells);
+    const text = h('div', { class: 'md', html: md(pt.content) });
+    mountFigures(text, page.figures);
     const sec = h(
       'section',
       { class: 'kp', id: `kp-${pt.id}`, 'data-kp': pt.id },
       h('header', { class: 'kp-head' }, h('h2', null, pt.title), cells),
-      h('div', { class: 'md', html: md(pt.content) }),
+      text,
     );
     sections.push(sec);
   }

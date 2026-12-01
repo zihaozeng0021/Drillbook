@@ -1,0 +1,81 @@
+<style>
+  .panels { row-gap: 24px; }
+  .life { fill: none; stroke: var(--line); stroke-width: 1; }
+  .lost { stroke-dasharray: 4 4; }
+  .cross { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; }
+  .none { fill: none; stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 2 2; }
+  .cap { margin-top: 4px; max-width: 288px; }
+</style>
+
+<div class="panels">
+  <div>
+    <svg viewBox="0 0 288 214" width="288" height="214" role="img"
+      aria-label="Without an idempotency key: the caller sends create action item, the server creates the item, the result is lost and the caller times out; the retry makes the server create a duplicate item">
+      <!-- the two sides, with time running downward -->
+      <path class="life" d="M30,26V208"/>
+      <path class="life" d="M150,26V208"/>
+      <rect class="shape" x="4" y="4" width="52" height="22" rx="6"/>
+      <text class="strong" x="30" y="19" text-anchor="middle">Caller</text>
+      <rect class="shape" x="124" y="4" width="52" height="22" rx="6"/>
+      <text class="strong" x="150" y="19" text-anchor="middle">Server</text>
+
+      <!-- the request arrives and is carried out -->
+      <path class="edge" d="M30,58H140"/><path class="head" d="M150,58l-10,-5v10z"/>
+      <text x="90" y="50" text-anchor="middle">create action item</text>
+      <rect class="shape pos" x="160" y="52" width="12" height="12" rx="2"/>
+      <text class="strong" x="178" y="62">item created</text>
+
+      <!-- its result never reaches the caller -->
+      <path class="edge lost" d="M150,104H100"/>
+      <path class="cross" d="M88,100l8,8M96,100l-8,8"/>
+      <text x="125" y="96" text-anchor="middle">result</text>
+      <text class="strong" x="36" y="108">timeout</text>
+
+      <!-- the retry is carried out again -->
+      <path class="edge" d="M30,150H140"/><path class="head" d="M150,150l-10,-5v10z"/>
+      <text x="90" y="142" text-anchor="middle">retry</text>
+      <rect class="shape neg" x="160" y="144" width="12" height="12" rx="2"/>
+      <text class="strong" x="178" y="154">duplicate item</text>
+
+      <path class="edge" d="M150,194H40"/><path class="head" d="M30,194l10,-5v10z"/>
+      <text x="90" y="186" text-anchor="middle">result</text>
+    </svg>
+    <div class="cap">Without a key, the retry is carried out again</div>
+  </div>
+  <div>
+    <svg viewBox="0 0 288 214" width="288" height="214" role="img"
+      aria-label="With an idempotency key: the server creates the item and stores the key with the result; after the timeout the retry carries the same key, the server finds it, creates no new item and returns the stored result">
+      <path class="life" d="M30,26V208"/>
+      <path class="life" d="M150,26V208"/>
+      <rect class="shape" x="4" y="4" width="52" height="22" rx="6"/>
+      <text class="strong" x="30" y="19" text-anchor="middle">Caller</text>
+      <rect class="shape" x="124" y="4" width="52" height="22" rx="6"/>
+      <text class="strong" x="150" y="19" text-anchor="middle">Server</text>
+
+      <!-- the request carries a key, and the server keeps the result with it -->
+      <path class="edge" d="M30,58H140"/><path class="head" d="M150,58l-10,-5v10z"/>
+      <text x="90" y="50" text-anchor="middle">create action item</text>
+      <text x="90" y="72" text-anchor="middle">+ key</text>
+      <rect class="shape pos" x="160" y="52" width="12" height="12" rx="2"/>
+      <text class="strong" x="178" y="62">item created</text>
+      <text class="muted" x="178" y="76">key + result stored</text>
+
+      <path class="edge lost" d="M150,104H100"/>
+      <path class="cross" d="M88,100l8,8M96,100l-8,8"/>
+      <text x="125" y="96" text-anchor="middle">result</text>
+      <text class="strong" x="36" y="108">timeout</text>
+
+      <!-- the same key arrives again: nothing is carried out, the stored result goes back -->
+      <path class="edge" d="M30,150H140"/><path class="head" d="M150,150l-10,-5v10z"/>
+      <text x="90" y="142" text-anchor="middle">retry</text>
+      <text x="90" y="164" text-anchor="middle">+ same key</text>
+      <rect class="none" x="160.5" y="144.5" width="11" height="11" rx="2"/>
+      <text class="strong" x="178" y="154">no new item</text>
+      <text class="muted" x="178" y="168">key found</text>
+
+      <path class="edge" d="M150,194H40"/><path class="head" d="M30,194l10,-5v10z"/>
+      <text x="90" y="186" text-anchor="middle">stored result</text>
+    </svg>
+    <div class="cap">With a key, the retry gets the stored result</div>
+  </div>
+</div>

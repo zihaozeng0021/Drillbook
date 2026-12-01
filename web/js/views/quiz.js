@@ -4,6 +4,7 @@
 
 import { h, icon, kbd, prefs, plainText, historyMarks, textDialog, toast, relTime } from '../ui.js';
 import { md, mdInline } from '../md.js';
+import { mountFigures } from '../figure.js';
 import * as store from '../store.js';
 import { STATE_LABEL } from '../rank.js';
 
@@ -289,14 +290,17 @@ export function mountQuiz(container, topic, initial, opts = {}) {
   function pointPeek(pageId, pointId) {
     const pt = topic.pointByKey.get(`${pageId}/${pointId}`);
     if (!pt) return null;
+    const text = h('div', { class: 'md', html: md(pt.content) });
+    const figures = topic.pageById.get(pageId)?.figures;
     return h(
       'details',
-      { class: 'kp-peek' },
+      // figures load when the knowledge point is first opened, not with every question
+      { class: 'kp-peek', ontoggle: (e) => e.currentTarget.open && mountFigures(text, figures) },
       h('summary', null, icon('book'), h('span', null, pt.title), icon('down', 'chev')),
       h(
         'div',
         { class: 'kp-peek-body' },
-        h('div', { class: 'md', html: md(pt.content) }),
+        text,
         h('a', { class: 'link', href: `#/p/${enc(topic.id)}/page/${enc(pageId)}?kp=${enc(pointId)}` }, 'Open on the Learn tab'),
       ),
     );

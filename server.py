@@ -95,6 +95,19 @@ FENCE_RE = re.compile(r"^\s*(```|~~~)")
 PAGE_DIR_RE = re.compile(r"^(\d+)[-_ ]+(.+)$")         # 01-rag -> (1, "rag")
 MM_ITEM_RE = re.compile(r"^(\s*)(?:[-*+]|\d+[.)])\s+(.*?)\s*$")       # one mindmap.md node: - text
 MM_REF_RE = re.compile(r"\s*\{\s*([\w-]*)\s*(?:#\s*([\w-]+))?\s*\}$")  # at the end of a line: {page-id} / {page-id#point-id} / {#point-id}
+FIGURES_DIR = "figures"                  # a page's figures: figures/<name>.html, shown inside its knowledge points
+FIGURE_MAX_BYTES = 64 * 1024             # figures are sent along with the topic (to the phone too), so they stay small
+FIGURE_REF_RE = re.compile(r"!\[[^\]\n]*\]\(\s*figures/")                                      # a figure reference of any shape
+FIGURE_LINE_RE = re.compile(r"^!\[([^\]\n]*)\]\(figures/([a-z0-9]+(?:-[a-z0-9]+)*)\.html\)$")  # the accepted shape: a line of its own
+FIGURE_BANNED = (  # a figure runs in a sandbox with no network; these would not work there, or try to reach outside it
+    (re.compile(r"<(?:!doctype|html|head|body)\b", re.I), "a whole document (a figure is a fragment: leave out <!doctype>, <html>, <head> and <body>)"),
+    (re.compile(r"<(?:link|meta|base|iframe|frame|object|embed|form)\b", re.I), "a <link>, <meta>, <base>, <iframe>, <object>, <embed> or <form> tag"),
+    (re.compile(r"<script\b[^>]*\bsrc\s*=", re.I), "a script loaded from a file (write scripts inline)"),
+    (re.compile(r"https?://(?!www\.w3\.org/)", re.I), "a network address"),
+    (re.compile(r"@import\b|url\(\s*(?![\"']?(?:data:|#))", re.I), "a stylesheet, font or image loaded from a file"),
+    (re.compile(r"\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|postMessage|localStorage|sessionStorage|indexedDB|DrillbookNative)\b"
+                r"|\bimport\s*\(|\bwindow\s*\.\s*(?:parent|top|opener|open)\b|\bdocument\s*\.\s*cookie\b"), "network, storage or cross-window access"),
+)
 LETTERS = "ABCDEFGH"
 
 MIME = {
@@ -310,6 +323,66 @@ def load_questions(path: Path, page_id: str, dir_name: str, points: list[dict], 
     return out
 
 
+def load_figures(page_dir: Path, text: str, issues: Issues) -> dict[str, str]:
+    """The figures a page's knowledge.md shows: {name: HTML fragment}.
+    A figure is the file figures/<name>.html in the page folder; a knowledge point shows it with a line of its own,
+    ![title](figures/<name>.html). The site wraps the fragment in a sandboxed frame (web/js/figure.js).
+    Problems go to issues; a figure with an error is left out, and the page shows its title instead."""
+    where = f"{page_dir.name}/knowledge.md"
+    fdir = page_dir / FIGURES_DIR
+    figures: dict[str, str] = {}
+    seen: set[str] = set()
+    in_fence = False
+    fence_mark = ""
+
+    for n, line in enumerate(text.splitlines(), 1):
+        fence = FENCE_RE.match(line)
+        if fence:
+            mark = fence.group(1)
+            if not in_fence:
+                in_fence, fence_mark = True, mark
+            elif mark == fence_mark:
+                in_fence = False
+            continue
+        if in_fence or not FIGURE_REF_RE.search(line):
+            continue
+        m = FIGURE_LINE_RE.match(line.rstrip())
+        if not m:
+            issues.error(where, f"Line {n}: a figure goes on a line of its own, starting at the left edge and written ![title](figures/name.html), with the name in lowercase letters, digits and hyphens")
+            continue
+        title, name = m.group(1).strip(), m.group(2)
+        if not title:
+            issues.warn(where, f"Line {n}: the figure has no title; write what it shows between the square brackets")
+        if name in seen:
+            continue
+        seen.add(name)
+        ffile = fdir / f"{name}.html"
+        fwhere = f"{page_dir.name}/{FIGURES_DIR}/{name}.html"
+        if not ffile.is_file():
+            issues.error(where, f"Line {n}: {FIGURES_DIR}/{name}.html does not exist")
+            continue
+        raw = ffile.read_bytes()
+        if len(raw) > FIGURE_MAX_BYTES:
+            issues.error(fwhere, f"The figure is {len(raw) // 1024} KB; keep it under {FIGURE_MAX_BYTES // 1024} KB")
+            continue
+        try:
+            html = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            issues.error(fwhere, "The file is not UTF-8")
+            continue
+        banned = [what for pattern, what in FIGURE_BANNED if pattern.search(html)]
+        for what in banned:
+            issues.error(fwhere, f"Contains {what}; a figure has to work offline, on its own")
+        if not banned:
+            figures[name] = html.replace("\r\n", "\n").strip()
+
+    if fdir.is_dir():
+        for f in sorted(fdir.glob("*.html")):
+            if f.stem not in seen and not f.name.startswith(("_", ".")):
+                issues.warn(f"{page_dir.name}/{FIGURES_DIR}/{f.name}", f"No knowledge point shows this figure; add a line ![title]({FIGURES_DIR}/{f.name}) or delete the file")
+    return figures
+
+
 def page_sort_key(d: Path):
     m = PAGE_DIR_RE.match(d.name)
     return (int(m.group(1)) if m else 10**9, d.name)
@@ -323,14 +396,17 @@ def load_page(page_dir: Path, issues: Issues) -> dict:
         issues.error(where, "Page folder names may only contain letters, digits, underscores and hyphens, e.g. 01-rag")
 
     kfile = page_dir / "knowledge.md"
+    figures: dict[str, str] = {}
     if kfile.exists():
-        title, intro, points = parse_knowledge(read_text(kfile), f"{where}/knowledge.md", issues)
+        text = read_text(kfile)
+        title, intro, points = parse_knowledge(text, f"{where}/knowledge.md", issues)
+        figures = load_figures(page_dir, text, issues)
     else:
         issues.warn(where, "Missing knowledge.md")
         title, intro, points = None, "", []
 
     questions = load_questions(page_dir / "questions.json", page_id, page_dir.name, points, issues)
-    return {
+    page = {
         "id": page_id,
         "dir": page_dir.name,
         "index": index,
@@ -339,6 +415,9 @@ def load_page(page_dir: Path, issues: Issues) -> dict:
         "points": points,
         "questions": questions,
     }
+    if figures:
+        page["figures"] = figures  # only on pages that have figures, so every other topic keeps its fingerprint (see topic_fingerprint)
+    return page
 
 
 def parse_mindmap(text: str, root_title: str, pages: list[dict], issues: Issues) -> dict | None:
@@ -914,10 +993,11 @@ def read_knowledge(tid: str, page_dir: Path) -> dict:
 
 
 def check_knowledge(page_dir: Path, old_text: str, new_text: str) -> list[dict]:
-    """Parse right after saving: format problems, plus knowledge point ids that were deleted or renamed but are still linked."""
+    """Parse right after saving: format problems, figures that can't be shown, plus knowledge point ids that were deleted or renamed but are still linked."""
     issues = Issues()
     where = f"{page_dir.name}/knowledge.md"
     new_points = parse_knowledge(new_text, where, issues)[2]
+    load_figures(page_dir, new_text, issues)
     old_points = parse_knowledge(old_text, where, Issues())[2] if old_text.strip() else []
     removed = {p["id"] for p in old_points} - {p["id"] for p in new_points}
     if removed:
@@ -1805,7 +1885,7 @@ def main() -> None:
         "--resolve",
         nargs=3,
         metavar=("TOPIC", "QUESTION", "NOTE"),
-        help='close a question report after fixing it, e.g. --resolve ai6130 pretraining/q07 "corrected the head count"',
+        help='close a question report after fixing it, e.g. --resolve llm-security prompt-injection/q07 "corrected the answer key"',
     )
     args = ap.parse_args()
 

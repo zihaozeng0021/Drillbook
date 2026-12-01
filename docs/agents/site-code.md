@@ -7,6 +7,8 @@ Change code only when the user explicitly asks you to change the site.
 - No new dependencies: the backend uses only the Python standard library; the front end is plain ES modules, with third-party libraries in `web/vendor/`, never loaded from a CDN (the user may be offline, or on a network that can't reach CDNs abroad).
 - Keep the file formats under `data/` backward compatible: the old `data/positions/`, `position.json`, `jd.md` and the `company` field must keep loading.
 - Interface style: dark navy background; color only encodes data state (Weak / Fair / Mastered / New); no decorative text. Interface text, messages, code comments and docs are in English.
+- Figures in knowledge points are drawn by `web/js/figure.js`, each in a sandboxed frame with no network access. The frame's stylesheet in that file repeats the site's colors and fonts, so change the two together; what a figure file may contain is enforced by `load_figures` in `server.py`. The variables and classes the frame provides are a contract with every figure already written (and with figures synced to a phone whose app is older): add to them freely, but don't rename or remove any.
+- A figure's own DOM can't be read from the page, and a sandboxed frame reports its height only once the browser has actually rendered it (so not in a hidden tab, and not while it is far off screen). To test a figure's layout or behavior, build its document with `frameDocument()` from `figure.js` and load it into a frame without the `sandbox` attribute, where it can be measured and clicked. A script error inside a real figure frame is passed on to the page's console as `Figure "<name>": …`.
 
 ## The Android app
 

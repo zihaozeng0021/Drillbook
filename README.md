@@ -7,6 +7,7 @@ A local study and review website. It runs on your own computer with no account o
 Content is organized into **topics**. A topic is one learning track built from one or more sources: a job description, a book, the slides or syllabus of a course, an exam outline, or a list of goals you write yourself.
 
 - **Knowledge pages**: each topic is split into pages of knowledge points, with tables, code highlighting and formulas.
+- **Figures**: where a picture explains more than text, a knowledge point shows one: a curve, a diagram of a structure, or a small interactive one with a slider or two. Figures are plain HTML files in the page's `figures/` folder; they work offline and on the phone.
 - **Mind map** (in the sidebar under Overview): a collapsible map of the whole topic — theme groups, pages, knowledge points and the key details of each point — with every page and point colored by how well you know it. Click a node to expand it; its arrow opens the full text. Narrow screens get an indented outline instead (switch with Map / Outline). The map is written in the topic's `mindmap.md`.
 - **Practice**: every page has multiple-choice questions covering all of its knowledge points, and every answer is recorded. Choose "Don't know" to record an incorrect answer, so lucky guesses don't inflate your mastery.
 - **Report a question**: the Report button at the top right of every question opens a box for saying what's wrong with it (a wrong answer key, two correct options, a stem that gives the answer away…). Reports are saved in `data/feedback/`, and a coding agent can fix them all in one go (see below). Once a report has been handled, opening the button again shows what was changed.
@@ -54,7 +55,7 @@ The phone and the computer must be on the same Wi-Fi. School and café networks 
 
 ### Add a topic with an AI agent
 
-`AGENTS.md` is the entry point for coding agents: it holds the hard rules and sends the agent to the guide for its task in `docs/agents/` (turning a source into a topic, overlap analysis, file formats, content standards, mind maps, editing and fixing reported questions, changing the site). Ask your coding agent to read it first, then provide the source.
+`AGENTS.md` is the entry point for coding agents: it holds the hard rules and sends the agent to the guide for its task in `docs/agents/` (turning a source into a topic, overlap analysis, file formats, content standards, mind maps, figures, editing and fixing reported questions, changing the site). Ask your coding agent to read it first, then provide the source.
 
 1. Open this folder in your agent and start a new session.
 2. Send the source, for example:
@@ -73,7 +74,7 @@ The phone and the computer must be on the same Wi-Fi. School and café networks 
    (attach the slides, or paste the syllabus)
    ```
 
-   You can also mention the level or purpose (interview, exam, self-study) and the areas to focus on. The content is written in the language of your request; if that isn't English, every core term gets its English name in parentheses. To add a mind map to a topic that doesn't have one yet: `Follow AGENTS.md and write the mind map for the topic (topic name)`. To fix the questions you reported while practicing: `Follow AGENTS.md and fix the reported questions`; the agent marks each report as handled with a note on what it changed.
+   You can also mention the level or purpose (interview, exam, self-study) and the areas to focus on. The content is written in the language of your request; if that isn't English, every core term gets its English name in parentheses. To add a mind map to a topic that doesn't have one yet: `Follow AGENTS.md and write the mind map for the topic (topic name)`. To add figures: `Follow AGENTS.md and add figures where they help in the topic (topic name)`, or name the knowledge point you want one for. To fix the questions you reported while practicing: `Follow AGENTS.md and fix the reported questions`; the agent marks each report as handled with a note on what it changed.
 3. The agent compares the source with the topics already here. If a similar topic exists (a related role, another edition of the same book, the same course), it shows you the overlap and asks whether to merge into that topic or create a new one. If you already know where the content should go, say so in the request and it will not ask.
 4. Refresh the browser to see the new pages.
 

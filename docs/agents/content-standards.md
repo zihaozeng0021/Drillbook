@@ -20,6 +20,10 @@ What good knowledge points, questions and explanations look like, in any topic. 
 - Use your own words. Quote a book or slides only for the key sentence or two, with the source named; don't copy whole paragraphs.
 - Within one topic, each knowledge point is written once; content that overlaps other topics is written as usual, with in-site links to deeper coverage in another topic where useful.
 
+## Figures
+
+A knowledge point can show a figure where a picture carries what words and tables carry badly: a shape, a geometric construction, a structure, a process, a relationship you grasp by changing something. Most knowledge points need none, and where one helps, a static picture is usually enough. [figures.md](figures.md) has the guidance: where a figure helps, when to make it interactive, what goes in it, and how to add and check one.
+
 ## Questions
 
 - At least 2 questions per knowledge point; 3–4 for important ones.

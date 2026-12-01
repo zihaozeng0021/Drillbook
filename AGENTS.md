@@ -26,6 +26,7 @@ Whatever the task:
 | --- | --- |
 | Turn a source into a topic (a job description, book, course slides, syllabus or learning goal) — the most common task | [add-source.md](docs/agents/add-source.md); it leads you to [overlap.md](docs/agents/overlap.md), [file-formats.md](docs/agents/file-formats.md), [content-standards.md](docs/agents/content-standards.md) and [mind-map.md](docs/agents/mind-map.md) when you need them |
 | Write or update a topic's mind map | [mind-map.md](docs/agents/mind-map.md) |
+| Add figures to knowledge points, or change one | [figures.md](docs/agents/figures.md) |
 | Fix or improve existing content (a question, a knowledge point, a page) | [editing.md](docs/agents/editing.md), with [file-formats.md](docs/agents/file-formats.md) and [content-standards.md](docs/agents/content-standards.md) |
 | Fix the questions they reported while practicing | [editing.md → Fixing reported questions](docs/agents/editing.md#fixing-reported-questions) |
 | Change the site itself (server, web pages, Android app) | [site-code.md](docs/agents/site-code.md) |
@@ -46,7 +47,7 @@ Replace `python` with `python3` (macOS / Linux) or `py -3` (Windows) as appropri
 
 | Path | What it holds | Who changes it |
 | --- | --- | --- |
-| `data/topics/<topic-id>/` | `topic.json`, `source.md`, `mindmap.md`, and `pages/<NN>-<page-id>/` with `knowledge.md` and `questions.json` | You, following the guides |
+| `data/topics/<topic-id>/` | `topic.json`, `source.md`, `mindmap.md`, and `pages/<NN>-<page-id>/` with `knowledge.md`, `questions.json` and, on some pages, `figures/` | You, following the guides |
 | `data/records/` | Answer records | Only the site |
 | `data/notes/` | The user's notes | Only the user |
 | `data/feedback/` | Question reports | The site; you only close reports with `--resolve` |
@@ -60,5 +61,6 @@ Replace `python` with `python3` (macOS / Linux) or `py -3` (Windows) as appropri
 - [file-formats.md](docs/agents/file-formats.md): folders and ids, `topic.json`, `source.md`, `knowledge.md`, `questions.json`, in-site links
 - [content-standards.md](docs/agents/content-standards.md): language, knowledge points, questions, explanations, accuracy, self-review
 - [mind-map.md](docs/agents/mind-map.md): when to write the mind map, its format, what a good one looks like
+- [figures.md](docs/agents/figures.md): where a figure helps, static or interactive, the format, how to add and check one
 - [editing.md](docs/agents/editing.md): what may change in existing content; fixing reported questions
 - [site-code.md](docs/agents/site-code.md): changing the server, web pages and Android app; phone sync

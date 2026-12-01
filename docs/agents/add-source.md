@@ -56,6 +56,7 @@ Follow [overlap.md](overlap.md). The outcome is one of four: **fold into** an ex
 
 - Finish one page at a time: write `knowledge.md` → write `questions.json` → [self-review](content-standards.md#self-review) → run `--check` → fix → next page. Don't generate a whole topic and check it all at the end.
 - Formats: [file-formats.md](file-formats.md) (including how to write the files safely); what good content looks like: [content-standards.md](content-standards.md).
+- Figures are optional. Once a page's text and questions are done, ask whether any of its knowledge points is something you would draw rather than say; most aren't. [figures.md](figures.md) has the guidance for where one helps and how to add it. A topic is complete without figures, and they can always be added later.
 - If you can run subagents in parallel, you may split the work by page, but fix the page list and every page's knowledge point titles first; you stay responsible for the overlap analysis and the final overall check.
 
 ## 7. Generate or update the mind map

@@ -13,7 +13,8 @@ data/topics/
     └── pages/
         ├── 01-<page-id>/    e.g. 01-prompt-injection
         │   ├── knowledge.md
-        │   └── questions.json
+        │   ├── questions.json
+        │   └── figures/     optional: figures shown in the knowledge points, one <name>.html each
         └── 02-<page-id>/ …
 ```
 
@@ -104,7 +105,17 @@ Body (Markdown)…
 - A one- or two-sentence page lead may go before the first `##`; leave it out when it isn't needed.
 - `##` inside code blocks is not treated as a knowledge point.
 - Supported: tables, blockquotes, lists, inline code, fenced code blocks with a language tag (python, javascript, typescript, json, bash, shell, sql, yaml, go, java, cpp, rust, xml/html, markdown, dockerfile, http), and KaTeX math (inline `$...$`, display `$$...$$` on its own lines). Don't write paired single `$` in body text (e.g. prices), or they will be rendered as math.
-- Images and Mermaid diagrams are not supported (the site runs offline and has no image folder). Show flows and architectures with ordered lists, tables or text diagrams in code blocks.
+- Image files and Mermaid diagrams are not supported (the site runs offline and has no image folder). Show flows and architectures with ordered lists, tables or text diagrams in code blocks; a mechanism that text can't show may get a [figure](#figures).
+
+## Figures
+
+A figure is a file `figures/<name>.html` in the page folder: an HTML fragment that the site shows in a sandboxed frame where `knowledge.md` has this line of its own, starting at the left edge:
+
+```markdown
+![A 3×3 kernel sliding over an 8×8 image, followed by 2×2 max pooling](figures/convolution.html)
+```
+
+The name is lowercase letters, digits and hyphens; the title says what the figure shows. What the file may contain, what the frame provides and how wide a figure may be are in [figures.md](figures.md#format), next to the guidance on where a figure helps. `--check` reports a reference that is not on a line of its own, a missing file, a file nothing shows, and anything a figure may not contain.
 
 ## questions.json
 
